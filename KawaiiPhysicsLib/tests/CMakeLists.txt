@@ -1,0 +1,62 @@
+add_executable(kawaii_core_tests test_core.cpp)
+target_include_directories(kawaii_core_tests PRIVATE
+  ${CMAKE_CURRENT_SOURCE_DIR}
+  ${CMAKE_CURRENT_SOURCE_DIR}/fakes
+)
+target_link_libraries(kawaii_core_tests PRIVATE KawaiiPhysics::KawaiiPhysics)
+kawaii_enable_warnings(kawaii_core_tests)
+add_test(NAME kawaii_core_tests COMMAND kawaii_core_tests)
+
+add_executable(kawaii_types_tests test_types.cpp)
+target_include_directories(kawaii_types_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+target_link_libraries(kawaii_types_tests PRIVATE KawaiiPhysics::KawaiiPhysics)
+kawaii_enable_warnings(kawaii_types_tests)
+add_test(NAME kawaii_types_tests COMMAND kawaii_types_tests)
+
+add_executable(kawaii_limits_tests test_limits.cpp)
+target_include_directories(kawaii_limits_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+target_link_libraries(kawaii_limits_tests PRIVATE KawaiiPhysics::KawaiiPhysics)
+kawaii_enable_warnings(kawaii_limits_tests)
+add_test(NAME kawaii_limits_tests COMMAND kawaii_limits_tests)
+
+add_executable(kawaii_angle_limit_tests test_angle_limit.cpp)
+target_include_directories(kawaii_angle_limit_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+target_link_libraries(kawaii_angle_limit_tests PRIVATE KawaiiPhysics::KawaiiPhysics)
+kawaii_enable_warnings(kawaii_angle_limit_tests)
+add_test(NAME kawaii_angle_limit_tests COMMAND kawaii_angle_limit_tests)
+
+add_executable(kawaii_external_forces_tests test_external_forces.cpp)
+target_include_directories(kawaii_external_forces_tests PRIVATE
+  ${CMAKE_CURRENT_SOURCE_DIR}
+  ${CMAKE_CURRENT_SOURCE_DIR}/fakes
+)
+target_link_libraries(kawaii_external_forces_tests PRIVATE KawaiiPhysics::KawaiiPhysics)
+kawaii_enable_warnings(kawaii_external_forces_tests)
+add_test(NAME kawaii_external_forces_tests COMMAND kawaii_external_forces_tests)
+
+add_executable(kawaii_simulation_tests test_simulation.cpp)
+target_include_directories(kawaii_simulation_tests PRIVATE
+  ${CMAKE_CURRENT_SOURCE_DIR}
+  ${CMAKE_CURRENT_SOURCE_DIR}/fakes
+)
+target_link_libraries(kawaii_simulation_tests PRIVATE KawaiiPhysics::KawaiiPhysics)
+kawaii_enable_warnings(kawaii_simulation_tests)
+add_test(NAME kawaii_simulation_tests COMMAND kawaii_simulation_tests)
+
+add_executable(kawaii_collision_constraints_tests test_collision_constraints.cpp)
+target_include_directories(kawaii_collision_constraints_tests PRIVATE
+  ${CMAKE_CURRENT_SOURCE_DIR}
+  ${CMAKE_CURRENT_SOURCE_DIR}/fakes
+)
+target_link_libraries(kawaii_collision_constraints_tests PRIVATE KawaiiPhysics::KawaiiPhysics)
+kawaii_enable_warnings(kawaii_collision_constraints_tests)
+add_test(NAME kawaii_collision_constraints_tests COMMAND kawaii_collision_constraints_tests)
+
+add_executable(kawaii_invariants_tests test_invariants.cpp)
+target_include_directories(kawaii_invariants_tests PRIVATE
+  ${CMAKE_CURRENT_SOURCE_DIR}
+  ${CMAKE_CURRENT_SOURCE_DIR}/fakes
+)
+target_link_libraries(kawaii_invariants_tests PRIVATE KawaiiPhysics::KawaiiPhysics)
+kawaii_enable_warnings(kawaii_invariants_tests)
+add_test(NAME kawaii_invariants_tests COMMAND kawaii_invariants_tests)

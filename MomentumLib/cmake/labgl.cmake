@@ -1,0 +1,137 @@
+# LabGL — find or fetch the LabGL library.
+#
+# Resolution order:
+#   1. an existing LabGL::labgl target (from a parent project)
+#   2. explicit local source via -DLABGL_SOURCE_DIR=/path/to/LabGL
+#   3. installed/build-tree package via find_package(LabGL CONFIG QUIET)
+#      (honours CMAKE_PREFIX_PATH / LabGL_DIR)
+#   4. pinned FetchContent fallback when no package or local source is supplied.
+#
+# LabGL's showcase host headers (showcase_host.h, labgl_demo_trace.h) are not
+# part of the installed LabGL package. When LabGL was found via a package, the
+# source checkout can be supplied with -DLABGL_SOURCE_DIR=/path/to/LabGL (or
+# -DLABGL_SHOWCASE_DIR=/path/to/LabGL/showcase); a build-tree package is
+# auto-probed from its exported include directories.
+set(FETCHCONTENT_UPDATES_DISCONNECTED_LABGL ON)
+set(LABGL_GIT_TAG "8532cda857aa708202b29db74e6ce71291d152c3" CACHE STRING "LabGL git revision for FetchContent fallback")
+set(LABGL_SOURCE_DIR "" CACHE PATH "Optional local LabGL source checkout (takes precedence over find_package and FetchContent)")
+set(LABGL_SHOWCASE_DIR "" CACHE PATH "Optional directory containing LabGL showcase_host.h and labgl_demo_trace.h")
+
+function(_momentum_labgl_showcase_from_includes out_var)
+    if(NOT TARGET LabGL::labgl)
+        set(${out_var} "" PARENT_SCOPE)
+        return()
+    endif()
+    get_target_property(_include_dirs LabGL::labgl INTERFACE_INCLUDE_DIRECTORIES)
+    if(NOT _include_dirs)
+        set(${out_var} "" PARENT_SCOPE)
+        return()
+    endif()
+    foreach(_dir IN LISTS _include_dirs)
+        if(_dir MATCHES "\\$<")
+            continue()
+        endif()
+        get_filename_component(_abs_dir "${_dir}" ABSOLUTE)
+        get_filename_component(_parent_dir "${_abs_dir}" DIRECTORY)
+        get_filename_component(_sibling_showcase "${_parent_dir}/showcase" ABSOLUTE)
+        get_filename_component(_nested_showcase "${_abs_dir}/../showcase" ABSOLUTE)
+        foreach(_candidate IN ITEMS "${_sibling_showcase}" "${_nested_showcase}")
+            if(EXISTS "${_candidate}/showcase_host.h" AND EXISTS "${_candidate}/labgl_demo_trace.h")
+                set(${out_var} "${_candidate}" PARENT_SCOPE)
+                return()
+            endif()
+        endforeach()
+    endforeach()
+    set(${out_var} "" PARENT_SCOPE)
+endfunction()
+
+function(_momentum_labgl_git_shallow out_var)
+    string(LENGTH "${LABGL_GIT_TAG}" _tag_len)
+    if(_tag_len EQUAL 40 AND LABGL_GIT_TAG MATCHES "^[0-9a-fA-F]+$")
+        set(${out_var} FALSE PARENT_SCOPE)
+    else()
+        set(${out_var} TRUE PARENT_SCOPE)
+    endif()
+endfunction()
+
+function(momentum_find_labgl)
+    set(_labgl_source "")
+    if(NOT TARGET LabGL::labgl)
+        if(LABGL_SOURCE_DIR)
+            if(NOT EXISTS "${LABGL_SOURCE_DIR}/CMakeLists.txt")
+                message(FATAL_ERROR
+                    "momentum_find_labgl: LABGL_SOURCE_DIR='${LABGL_SOURCE_DIR}' does not contain CMakeLists.txt")
+            endif()
+            message(STATUS "LabGL: using local source ${LABGL_SOURCE_DIR}")
+            if(NOT DEFINED LABGL_BUILD_TESTS)
+                set(LABGL_BUILD_TESTS OFF CACHE BOOL "" FORCE)
+            endif()
+            if(NOT DEFINED LABGL_ENABLE_IMGUI)
+                set(LABGL_ENABLE_IMGUI OFF CACHE BOOL "" FORCE)
+            endif()
+            set(_labgl_source "${LABGL_SOURCE_DIR}")
+            add_subdirectory("${_labgl_source}" "${CMAKE_BINARY_DIR}/_deps/labgl-build")
+        else()
+            find_package(LabGL CONFIG QUIET)
+            if(NOT TARGET LabGL::labgl)
+                if(FETCHCONTENT_FULLY_DISCONNECTED)
+                    message(FATAL_ERROR
+                        "momentum_find_labgl: LabGL package not found and FetchContent is disabled. "
+                        "Set LabGL_DIR/CMAKE_PREFIX_PATH or -DLABGL_SOURCE_DIR=/path/to/LabGL.")
+                endif()
+                message(STATUS "LabGL: package not found; fetching revision ${LABGL_GIT_TAG} via FetchContent")
+                _momentum_labgl_git_shallow(_labgl_shallow)
+                FetchContent_Declare(labgl
+                    GIT_REPOSITORY https://codeberg.org/meshula/LabGL.git
+                    GIT_TAG        "${LABGL_GIT_TAG}"
+                    GIT_SHALLOW    ${_labgl_shallow})
+                FetchContent_MakeAvailable(labgl)
+                if(DEFINED labgl_SOURCE_DIR)
+                    set(_labgl_source "${labgl_SOURCE_DIR}")
+                endif()
+            endif()
+        endif()
+        if(NOT TARGET LabGL::labgl)
+            if(TARGET labgl)
+                add_library(LabGL::labgl ALIAS labgl)
+            else()
+                message(FATAL_ERROR "momentum_find_labgl: LabGL::labgl target is unavailable")
+            endif()
+        endif()
+    endif()
+
+    set(_showcase_dir "")
+    if(LABGL_SHOWCASE_DIR AND EXISTS "${LABGL_SHOWCASE_DIR}/showcase_host.h")
+        set(_showcase_dir "${LABGL_SHOWCASE_DIR}")
+    elseif(LABGL_SOURCE_DIR AND EXISTS "${LABGL_SOURCE_DIR}/showcase/showcase_host.h")
+        set(_showcase_dir "${LABGL_SOURCE_DIR}/showcase")
+    elseif(_labgl_source AND EXISTS "${_labgl_source}/showcase/showcase_host.h")
+        set(_showcase_dir "${_labgl_source}/showcase")
+    else()
+        _momentum_labgl_showcase_from_includes(_showcase_dir)
+    endif()
+    if(NOT _showcase_dir OR NOT EXISTS "${_showcase_dir}/labgl_demo_trace.h")
+        message(FATAL_ERROR
+            "momentum_find_labgl: LabGL showcase headers (showcase_host.h, labgl_demo_trace.h) not found. "
+            "Installed LabGL packages do not ship showcase headers; configure with "
+            "-DLABGL_SOURCE_DIR=/path/to/LabGL or -DLABGL_SHOWCASE_DIR=/path/to/LabGL/showcase.")
+    endif()
+    set(_vendor_dir "")
+    if(LABGL_SOURCE_DIR AND EXISTS "${LABGL_SOURCE_DIR}/vendor/stb_image.h")
+        set(_vendor_dir "${LABGL_SOURCE_DIR}/vendor")
+    else()
+        get_filename_component(_showcase_parent "${_showcase_dir}" DIRECTORY)
+        if(EXISTS "${_showcase_parent}/vendor/stb_image.h")
+            set(_vendor_dir "${_showcase_parent}/vendor")
+        endif()
+    endif()
+    if(NOT _vendor_dir)
+        message(FATAL_ERROR
+            "momentum_find_labgl: LabGL vendor/stb_image.h not found. "
+            "Configure with -DLABGL_SOURCE_DIR=/path/to/LabGL.")
+    endif()
+    set(MOMENTUMLIB_LABGL_SHOWCASE_DIR "${_showcase_dir}" PARENT_SCOPE)
+    set(MOMENTUMLIB_LABGL_VENDOR_DIR "${_vendor_dir}" PARENT_SCOPE)
+    message(STATUS "LabGL: showcase headers from ${_showcase_dir}")
+    message(STATUS "LabGL: vendor headers from ${_vendor_dir}")
+endfunction()

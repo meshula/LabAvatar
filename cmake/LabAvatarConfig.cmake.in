@@ -1,0 +1,24 @@
+@PACKAGE_INIT@
+
+include(CMakeFindDependencyMacro)
+
+# LabAvatar is the avatar rig library; its target publicly links the sibling
+# MomentumLib and KawaiiPhysics packages. Resolve siblings relative to this
+# config first so find_package(LabAvatar) works from a prefix without every
+# sibling package dir being separately configured.
+get_filename_component(_labavatar_cmake_parent "${CMAKE_CURRENT_LIST_DIR}/.." ABSOLUTE)
+if(EXISTS "${_labavatar_cmake_parent}/MomentumLib/MomentumLibConfig.cmake")
+  find_package(MomentumLib CONFIG REQUIRED
+    PATHS "${_labavatar_cmake_parent}/MomentumLib" NO_DEFAULT_PATH)
+else()
+  find_dependency(MomentumLib CONFIG)
+endif()
+if(EXISTS "${_labavatar_cmake_parent}/KawaiiPhysics/KawaiiPhysicsConfig.cmake")
+  find_package(KawaiiPhysics CONFIG REQUIRED
+    PATHS "${_labavatar_cmake_parent}/KawaiiPhysics" NO_DEFAULT_PATH)
+else()
+  find_dependency(KawaiiPhysics CONFIG)
+endif()
+
+include("${CMAKE_CURRENT_LIST_DIR}/LabAvatarTargets.cmake")
+check_required_components(LabAvatar)

@@ -1,0 +1,21 @@
+function(momentum_add_test target_name)
+  add_executable(${target_name} ${ARGN})
+  target_link_libraries(${target_name} PRIVATE MomentumLib::MomentumLib)
+  momentum_enable_warnings(${target_name})
+  add_test(NAME ${target_name} COMMAND ${target_name})
+endfunction()
+
+momentum_add_test(test_smoke test_smoke.cpp)
+momentum_add_test(test_math test_math.cpp)
+momentum_add_test(test_model test_model.cpp)
+momentum_add_test(test_solver test_solver.cpp)
+momentum_add_test(test_pose_balance test_pose_balance.cpp)
+
+if(TARGET MomentumKawaiiBridge)
+  add_executable(test_physics_bridge test_physics_bridge.cpp)
+  target_link_libraries(test_physics_bridge PRIVATE MomentumKawaiiBridge)
+  target_include_directories(test_physics_bridge PRIVATE
+    "${CMAKE_CURRENT_SOURCE_DIR}/../integration/KawaiiPhysics")
+  momentum_enable_warnings(test_physics_bridge)
+  add_test(NAME test_physics_bridge COMMAND test_physics_bridge)
+endif()
