@@ -9,13 +9,14 @@ Task: `rec-verify-tests`
 - Command: `ctest --test-dir build --output-on-failure`.
 - No VRM asset, LabGL, or network access is required for any test target.
 
-## Result: 7/7 LabAvatar CTest targets pass
+## Result: 8/8 LabAvatar CTest targets pass
 
 | Target | Type | Cases / scope | Result |
 |---|---|---|---|
 | `test_rcsf` | unit | 94 canonical rows, 56 VRM / 70 Momentum mappings, commit pin, VRM `-` gaps (`leftThumbTip`, eyelid row), grouped Momentum names (`Spine1/2/etc` → `c_spine1/c_spine2`), lookup/negative cases | 1 passed, 0 failed |
 | `test_rcsf_drift` | tool check (optional, when `reference/LabRCSF` present + Python 3) | Runs `tools/gen_rcsf_mapping.py --check`; generated `RcsfMappingData.inc` must byte-match table regenerated from `reference/LabRCSF/skels/{_canonical,VRM,Momentum}.toml` | passed |
 | `test_rig` | unit | synthetic classification/counts/chains/drivers/rest-relative metadata, Momentum joint/parameter counts, invalid parent ordering and empty-rig errors, fail-safe unknown node → `RigidExtra`, VRM 0.x `leftThumbIntermediate` alias remains anatomical without an RCSF row, canonical names for mapped thumb bones | 3 passed, 0 failed |
+| `test_joint_limits` | unit | MHR-derived anatomical limit coverage for all 22 body humanoid controls, spine totals partitioned over `spine`/`chest`/`upperChest`, knee/elbow/foot/toe hinge and locked axes, initial arms-down pose inside shoulder bounds, and `RigModel::build` populating `Character::parameterLimits` from the anatomical table | 3 passed, 0 failed |
 | `test_physics` | integration | root-driven Kawaii stepping with synthetic accessory chains (Hair/Skirt/Sleeve), anatomical/face-eye rigidity, root-follow error, accessory-only motion, deterministic repeated stepping (bitwise same transforms), base-only `--no-physics` path, per-group simulated counts, runtime group stiffness/damping/radius and procedural wind strength updates (deterministic + invariants preserved, reset restores state), and avatar `ComponentMotion` world movement/rotation with wind | 4 passed, 0 failed |
 | `test_vrm_spring` | unit | stdlib JSON/VRM0 spring parsing (`boneGroups`/`colliderGroups`), mapping aggregation to Hair/Skirt Kawaii stiffness/damping/radius profiles, missing/invalid file rejection | 2 passed, 0 failed |
 | `test_diagnostics` | unit | probe text counts/chains/invariant PASS lines, rejected eye/root physics outputs do not modify anatomical bones and fail rejected-output invariant, no-accessory rig fails root-follow invariants instead of silently passing, `AccessoryPhysics::initialize` error | 2 passed, 0 failed |
@@ -24,18 +25,19 @@ Task: `rec-verify-tests`
 CTest output:
 
 ```text
-1/7 Test #1: test_rcsf ........................   Passed
-2/7 Test #2: test_rig .........................   Passed
-3/7 Test #3: test_physics .....................   Passed
-4/7 Test #4: test_diagnostics .................   Passed
-5/7 Test #5: test_regression ..................   Passed
-6/7 Test #6: test_vrm_spring ..................   Passed
-7/7 Test #7: test_rcsf_drift ..................   Passed
-100% tests passed, 0 tests failed out of 7
+1/8 Test #1: test_rcsf ........................   Passed
+2/8 Test #2: test_rig .........................   Passed
+3/8 Test #3: test_physics .....................   Passed
+4/8 Test #4: test_diagnostics .................   Passed
+5/8 Test #5: test_regression ..................   Passed
+6/8 Test #6: test_joint_limits ................   Passed
+7/8 Test #7: test_vrm_spring ..................   Passed
+8/8 Test #8: test_rcsf_drift ..................   Passed
+100% tests passed, 0 tests failed out of 8
 ```
 
 The umbrella `LabAvatar` root build (MomentumLib 6 + KawaiiPhysicsLib 8 +
-LabAvatar 7) passes 20/20 CTest targets; see
+LabAvatar 8) passes 21/21 CTest targets; see
 `docs/manipula-avatar/verification.md`.
 
 ## Additional coverage from demo probes

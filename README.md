@@ -15,6 +15,7 @@ LabAvatar is a C++20 avatar rig library that joins [KawaiiPhysicsLib](KawaiiPhys
 | `RigModel` | Deterministic classification of source VRM bones into anatomical, rigid extra, structural, and accessory-chain categories; discovers chain roots, descendants, and Momentum driver attachments. |
 | `ReconciledPose` | Base/target `PoseBuffer` and live composite over VRM-indexed transforms; applies Momentum anatomical output and accepts Kawaii output only for accessory descendants. |
 | `AccessoryPhysics` | One `KawaiiPhysics::PhysicsNode` per accessory group (`Hair`, `Skirt`, `Sleeve`, `Bust`, `Other`) with driven roots, per-group settings, ground collision, fixed substepping, and optional procedural wind. |
+| `JointLimits` | MHR-derived anatomical per-axis rotation limits for the 22 VRM body humanoid controls, remapped into VRM T-pose local axes with explicit hinge/locked axes, spine range partitioning, and A-pose-to-T-pose shoulder compensation. |
 | `Diagnostics` | Invariant checks (anatomical authority, root follow, face/eye rigidity, accessory motion, rejected outputs), region metrics, and text probe formatting. |
 | `VrmSpring` | Stdlib-only VRM spring/secondary-animation metadata parsing, mapped per accessory group to Kawaii stiffness/damping/radius profiles. |
 
@@ -29,7 +30,7 @@ cmake --build build -j
 ctest --test-dir build --output-on-failure
 ```
 
-The root build builds the sibling `MomentumLib` and `KawaiiPhysicsLib` dependencies and LabAvatar. With tests enabled it runs 20 CTest targets (5 MomentumLib + 8 KawaiiPhysics + 7 LabAvatar; the optional `test_rcsf_drift` target runs when `reference/LabRCSF` and Python 3 are available).
+The root build builds the sibling `MomentumLib` and `KawaiiPhysicsLib` dependencies and LabAvatar. With tests enabled it runs 21 CTest targets (5 MomentumLib + 8 KawaiiPhysics + 8 LabAvatar; the optional `test_rcsf_drift` target runs when `reference/LabRCSF` and Python 3 are available).
 
 ## Consuming LabAvatar
 

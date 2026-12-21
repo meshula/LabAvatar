@@ -67,6 +67,7 @@ Options:
 - `--overlay` / `--no-overlay` diagnostic overlay + physics panel (default on)
 - `--rest-ghost` show rest/ghost skeleton (or press `B`)
 - `--no-workspace` hide target/contact/CoM markers (or press `X`)
+- `--limits` / `--no-limits` show joint limit arcs at startup (or press `L`)
 - `--wind F` procedural wind strength 0..1 (default 0; also UI slider)
 - `--hair-stiffness F` override Kawaii hair stiffness 0..1 (default from VRM)
 - `--skirt-stiffness F` override Kawaii skirt stiffness 0..1 (default from VRM)
@@ -89,7 +90,7 @@ Controls:
 - Left/Right yaw ±15°, `T` turntable spin
 - `0/1/2/3` modes rest/pose/balance/motion, `M` cycle modes
 - `V` toggle diagnostic overlay + physics panel, `B` toggle rest ghost,
-  `X` toggle workspace markers, `G` toggle ground
+  `X` toggle workspace markers, `L` toggle joint limit arcs, `G` toggle ground
 - `Space` pause, `R` reset camera/yaw, `Esc/Q` quit
 
 ## VRM spring-bone mapping
@@ -149,6 +150,14 @@ Momentum mappings. Two VRM 0.x thumb aliases (`leftThumbIntermediate`,
   dragging); **orange cross/line**: projected CoM; **green cross**: CoM target;
   **cyan cross**: support centroid; **white**: support contacts (workspace
   overlay, toggle `X`)
+- **joint limit arcs** (toggle `L`): centered at each MHR-limited anatomical
+  joint in the plane perpendicular to its local rotation axis, transformed by
+  the parent joint's current transform. Pink = X axis, yellow = Y axis, blue =
+  Z axis; short end ticks mark the min/max range limits. The white radial tick
+  shows the current parameter angle (red if the current parameter is outside
+  its limit). For the knee, the arc spans from straight-leg extension to maximum
+  flexion behind the tibia; flexing the knee moves the tibia into the arc.
+  `hips` has no MHR anatomical bounds (root is free) and is omitted.
 
 ## Reference captures / commands
 

@@ -113,7 +113,11 @@ bones with no canonical RCSF row and no Momentum body parameters. VRM 1.0
   nodes (mapped by VRM source index), parameter transform with 3 local rotation
   parameters (rx/ry/rz) for the 22 body humanoid controls (same body list as
   MomentumLib demo: hips/spine/chest/upperChest/neck/head, shoulders, upper/lower
-  arms, hands, upper/lower legs, feet, toes), ±2.2 rad `MinMaxJoint` limits,
+  arms, hands, upper/lower legs, feet, toes), MHR-derived anatomical per-axis
+  `MinMaxJoint` limits (see `JointLimits`; knee/elbow hinges, locked non-anatomical
+  axes, spine ranges partitioned over `spine`/`chest`/`upperChest`), with `hips`
+  retaining generic ±2.2 rad global-orientation bounds because MHR's root is
+  unconstrained,
   initial relaxed arms (`leftUpperArm_rz=1.1`, `rightUpperArm_rz=-1.1`),
   `FloorL`/`FloorR` locators projected to y=0, collision shape approximations,
   physical masses (84.5 kg reference). Face/eyes/jaw/fingers/`_end`/`J_Adj_*`

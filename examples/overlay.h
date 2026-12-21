@@ -12,6 +12,7 @@ namespace rigdemo {
 
 struct OverlayExtras {
   std::string mode;
+  const Momentum::ModelParameters* parameters = nullptr;
   bool hasTarget = false;
   Momentum::Vec3 target{};
   bool targetHovered = false;
@@ -24,6 +25,7 @@ struct OverlayState {
   bool showSkeleton = true;
   bool showRestGhost = false;
   bool showWorkspace = true;
+  bool showLimits = false;
 };
 
 void drawOverlay(const LabAvatar::RigModel& model,

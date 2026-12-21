@@ -18,7 +18,7 @@ dragging).
    (VRM stiffness 0.566/0.500/0.500/0.750 respectively).
 3. Momentum anatomical rig: 54 anatomical humanoid bones + 14 rigid extras +
    6 structural nodes = 74 Momentum joints, 66 body rotation parameters
-   (22 controls × 3) with limits/contacts/collision/masses. Eyes/face/jaw/fingers
+   (22 controls × 3) with MHR-derived anatomical limits/contacts/collision/masses. Eyes/face/jaw/fingers
    and `_end`/`J_Adj` helpers are Momentum FK only, never Kawaii-simulated.
 4. Kawaii accessory chains: 25 accessory chains (`Hair`, `Skirt`, `Sleeve`,
    `Bust`) / 25 driven roots / 68 simulated descendants total
@@ -46,7 +46,8 @@ dragging).
 
 ## Diagnostic overlay and physics panel
 
-Toggle `V` master, `B` rest/ghost skeleton, `X` workspace markers. Colors:
+Toggle `V` master, `B` rest/ghost skeleton, `X` workspace markers, `L` joint
+limit arcs. Colors:
 - cyan: anatomical Momentum bones (body-parameterized)
 - green: rigid anatomical extras/face/eyes/jaw/tips/helpers
 - gray: structural scene roots
@@ -55,6 +56,12 @@ Toggle `V` master, `B` rest/ghost skeleton, `X` workspace markers. Colors:
 - dim blue-gray: rest/ghost skeleton (`B`)
 - red cross: pose target/CoM (white on hover, amber while dragging); orange:
   projected CoM; green: CoM target; cyan: support centroid; white: contacts (`X`)
+- limit arcs (`L`): centered at each MHR-limited anatomical joint in the plane
+  perpendicular to its local rotation axis, transformed by the parent joint's
+  current transform; pink/yellow/blue = X/Y/Z axis, end ticks = min/max limit,
+  white tick = current parameter angle (red if outside its limit). For example
+  the knee arc spans straight-leg extension to maximum flexion behind the
+  tibia, and the flexed tibia points into the arc.
 
 **Physics panel** (visible while overlay is enabled; uses LabGL Slug font and
 immediate-mode rect/circle/slider helpers adapted from the sibling Sankey

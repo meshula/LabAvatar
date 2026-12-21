@@ -1,3 +1,4 @@
+#include <LabAvatar/JointLimits.h>
 #include <LabAvatar/RigModel.h>
 
 #include <LabAvatar/RcsfMapping.h>
@@ -313,10 +314,18 @@ bool RigModel::build(const RigSource& source, std::string& error) {
   ParameterLimits limits;
   limits.reserve(controls.size() * 3);
   for (const Control& control : controls) {
+    const HumanoidJointLimits anatomical = anatomicalJointLimits(control.name);
+    // All 22 body humanoid controls have MHR-derived anatomical bounds. Keep the
+    // previous generic bounds as a fail-safe for any future/unrecognized control.
+    const JointAxisLimits bounds = anatomical.available
+                                       ? anatomical.bounds
+                                       : JointAxisLimits{{-2.2, -2.2, -2.2}, {2.2, 2.2, 2.2}};
     for (int axis = 0; axis < 3; ++axis) {
       limits.push_back(ParameterLimit::minMaxJoint(
           static_cast<size_t>(control.joint),
-          static_cast<size_t>(RX) + static_cast<size_t>(axis), Scalar(-2.2), Scalar(2.2),
+          static_cast<size_t>(RX) + static_cast<size_t>(axis),
+          static_cast<Scalar>(bounds.min[static_cast<size_t>(axis)]),
+          static_cast<Scalar>(bounds.max[static_cast<size_t>(axis)]),
           false, Scalar(1)));
     }
   }

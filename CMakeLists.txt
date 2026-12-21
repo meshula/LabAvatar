@@ -9,6 +9,12 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
 
+# LabGeomVoxSplat enables OBJCXX inside its subdirectory on Apple; enable it at
+# top level so Makefiles/Ninja generators have OBJCXX compile rules available.
+if(APPLE)
+  enable_language(OBJCXX)
+endif()
+
 # Match the sibling LabGL/LabCamera default on macOS so static archive objects
 # link cleanly into centered LabGL showcases.
 if(APPLE AND NOT CMAKE_OSX_DEPLOYMENT_TARGET)
@@ -49,6 +55,7 @@ add_library(LabAvatar STATIC
   src/LabAvatar/ReconciledPose.cpp
   src/LabAvatar/AccessoryPhysics.cpp
   src/LabAvatar/Diagnostics.cpp
+  src/LabAvatar/JointLimits.cpp
   src/LabAvatar/VrmSpring.cpp
 )
 add_library(LabAvatar::LabAvatar ALIAS LabAvatar)

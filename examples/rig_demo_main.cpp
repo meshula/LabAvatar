@@ -37,7 +37,11 @@
 #include <LabCamera/LabCameraInteraction.h>
 
 #include <labgl/labgl_image.h>
-#include <labgl/labgl_paths.h>
+#if __has_include(<labgl/labgl_paths.h>)
+#  include <labgl/labgl_paths.h>
+#elif __has_include(<labgl_paths.h>)
+#  include <labgl_paths.h>
+#endif
 
 #include <algorithm>
 #include <array>
@@ -102,6 +106,7 @@ bool g_modeConfigured = false;
 bool g_overlayEnabled = true;
 bool g_overlayRestGhost = false;
 bool g_overlayWorkspace = true;
+bool g_overlayLimits = false;
 
 double g_windStrength = 0.0;         // 0..1 procedural wind strength
 double g_hairStiffness = 0.0;        // current Kawaii stiffness value (from VRM profile)
@@ -183,6 +188,7 @@ void printUsage() {
       "  --no-overlay       disable diagnostic overlay\n"
       "  --rest-ghost       show rest/ghost skeleton in overlay\n"
       "  --no-workspace     hide targets/contacts/CoM markers in overlay\n"
+      "  --limits           show joint limit arcs in overlay (or press L)\n"
       "  --probe            load/build/solve/pre-roll, print reconciliation diagnostics, exit\n"
       "  --probe-vrm        load VRM, print character statistics, exit\n"
       "  --wind F           procedural wind strength 0..1 (default 0, slider in UI)\n"
@@ -203,13 +209,16 @@ void printUsage() {
       "  V                  toggle diagnostic overlay + control panel\n"
       "  B                  toggle rest/ghost skeleton\n"
       "  X                  toggle workspace/physics markers\n"
+      "  L                  toggle joint limit arcs\n"
       "  G                  toggle ground collision/display\n"
       "  Space              pause/resume; R reset camera/yaw; Esc/Q quit\n"
       "\n"
       "Overlay legend: cyan=anatomical Momentum, green=rigid/face/eye/helpers,\n"
       "gray=structural, yellow=accessory root, magenta=accessory simulated,\n"
       "red lines=accessory driver->root links, red cross=target/CoM, green=CoM target,\n"
-      "cyan cross=support centroid, white=contacts.\n");
+      "cyan cross=support centroid, white=contacts,\n"
+      "limit arcs: pink=X axis, yellow=Y axis, blue=Z axis; white tick=current angle,\n"
+      "red tick=current angle outside limit.\n");
 }
 
 LabAvatar::RigSource makeRigSource(const demo::VrmCharacter& vrm) {
@@ -811,6 +820,10 @@ void onEvent(LabglShowcase& s, const RGFW_event& event) {
           g_overlayWorkspace = !g_overlayWorkspace;
           std::printf("rig_demo: workspace markers=%s\n", g_overlayWorkspace ? "on" : "off");
           break;
+        case RGFW_keyL:
+          g_overlayLimits = !g_overlayLimits;
+          std::printf("rig_demo: limit arcs=%s\n", g_overlayLimits ? "on" : "off");
+          break;
         case RGFW_keyG:
           g_groundEnabled = !g_groundEnabled;
           if (g_accessoryReady) {
@@ -929,10 +942,12 @@ void onFrame(LabglShowcase& s, float dt) {
     g_overlayExtras.targetDragging = g_draggingTarget;
     g_overlayExtras.targetHovered =
         !g_draggingTarget && targetScreenHit(s.fbW, s.fbH, g_mouseX, g_mouseY);
+    g_overlayExtras.parameters = &g_activeParams;
     rigdemo::OverlayState overlayState;
     overlayState.showSkeleton = true;
     overlayState.showRestGhost = g_overlayRestGhost;
     overlayState.showWorkspace = g_overlayWorkspace;
+    overlayState.showLimits = g_overlayLimits;
     rigdemo::drawOverlay(g_model, g_pose, g_diagnostics, g_overlayExtras, overlayState);
   }
   if (g_overlayEnabled && g_modelReady) {
@@ -940,9 +955,10 @@ void onFrame(LabglShowcase& s, float dt) {
     float ly = 0.0f;
     mouseToLogical(s.fbW, s.fbH, g_mouseX, g_mouseY, lx, ly);
     const int hovered = sliderAt(s.fbW, s.fbH, lx, ly);
-    char status[128];
-    std::snprintf(status, sizeof(status), "mode=%s  target=(%.2f, %.2f, %.2f)", modeName(g_demoMode),
-                  g_reachTarget.x, g_reachTarget.y, g_reachTarget.z);
+    char status[160];
+    std::snprintf(status, sizeof(status), "mode=%s  limits=%s  target=(%.2f, %.2f, %.2f)",
+                  modeName(g_demoMode), g_overlayLimits ? "on" : "off", g_reachTarget.x,
+                  g_reachTarget.y, g_reachTarget.z);
     rigdemo::ui::beginFrame(s.fbW, s.fbH);
     rigdemo::ui::drawControlsPanel(s.fbW, s.fbH, g_windStrength, g_hairStiffness, g_skirtStiffness,
                                    g_springSourceLabel, status, g_activeSlider, hovered);
@@ -1003,6 +1019,10 @@ bool parseArgs(int argc, char** argv) {
       g_overlayRestGhost = true;
     } else if (std::strcmp(arg, "--no-workspace") == 0) {
       g_overlayWorkspace = false;
+    } else if (std::strcmp(arg, "--limits") == 0) {
+      g_overlayLimits = true;
+    } else if (std::strcmp(arg, "--no-limits") == 0) {
+      g_overlayLimits = false;
     } else if (std::strcmp(arg, "--probe") == 0) {
       g_probe = true;
     } else if (std::strcmp(arg, "--probe-vrm") == 0) {
