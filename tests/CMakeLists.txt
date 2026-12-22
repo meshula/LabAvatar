@@ -12,6 +12,7 @@ labavatar_add_test(test_diagnostics test_diagnostics.cpp)
 labavatar_add_test(test_regression test_regression.cpp)
 labavatar_add_test(test_joint_limits test_joint_limits.cpp)
 labavatar_add_test(test_vrm_spring test_vrm_spring.cpp)
+labavatar_add_test(test_gumby_pose test_gumby_pose.cpp)
 
 # Optional drift check: generated RCSF table must match the local reference checkout.
 find_package(Python3 COMPONENTS Interpreter QUIET)

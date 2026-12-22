@@ -57,6 +57,7 @@ add_library(LabAvatar STATIC
   src/LabAvatar/Diagnostics.cpp
   src/LabAvatar/JointLimits.cpp
   src/LabAvatar/VrmSpring.cpp
+  src/LabAvatar/GumbyPose.cpp
 )
 add_library(LabAvatar::LabAvatar ALIAS LabAvatar)
 

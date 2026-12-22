@@ -9,7 +9,7 @@ Task: `rec-verify-tests`
 - Command: `ctest --test-dir build --output-on-failure`.
 - No VRM asset, LabGL, or network access is required for any test target.
 
-## Result: 8/8 LabAvatar CTest targets pass
+## Result: 8/8 LabAvatar CTest targets pass (21/21 including MomentumLib + KawaiiPhysicsLib)
 
 | Target | Type | Cases / scope | Result |
 |---|---|---|---|
@@ -21,6 +21,7 @@ Task: `rec-verify-tests`
 | `test_vrm_spring` | unit | stdlib JSON/VRM0 spring parsing (`boneGroups`/`colliderGroups`), mapping aggregation to Hair/Skirt Kawaii stiffness/damping/radius profiles, missing/invalid file rejection | 2 passed, 0 failed |
 | `test_diagnostics` | unit | probe text counts/chains/invariant PASS lines, rejected eye/root physics outputs do not modify anatomical bones and fail rejected-output invariant, no-accessory rig fails root-follow invariants instead of silently passing, `AccessoryPhysics::initialize` error | 2 passed, 0 failed |
 | `test_regression` | regression | old all-descendants melt scenario impossible: eyes/FaceEye/helpers never accessory, accessories absent from Momentum skeleton, head rotation + 30 physics steps still gives face/eye and anatomical rigidity ≤1e-6 (measured ~1e-17..1e-16), root follow 0, accessory motion >1e-5 | 1 passed, 0 failed |
+| `test_gumby_pose` | unit/integration | Gumby target solving (head aim, hand reach, unreachable/failure retention, prior), elbow/knee pole sides, all contact modes (free/toe-plant/balance-left/right/both), contact seeding/transitions, reset/determinism, World-target placement conversion, `GumbyPoseState::apply` + `ReconciledPose`/`Diagnostics` invariants, stance nuance and contact-priority conflict, simultaneous multi-target composition | 6 passed, 0 failed |
 
 CTest output:
 
@@ -58,3 +59,16 @@ diagnostic invariants passed in every run (see the `r-rec-verify` todo9 review r
   synthetic fixtures cover the same classification paths.
 - Interactive GPU/display FPS is not covered by automated tests; headless
   probe timings are reported separately.
+
+
+## GumbyPose additions (`test_gumby_pose`)
+
+- Added `include/LabAvatar/GumbyPose.h`, `src/LabAvatar/GumbyPose.cpp`, and
+  `tests/test_gumby_pose.cpp` (6 cases; see `showcase/manipula_avatar/docs/
+  gumby-tests.md` in LabGL for the detailed case matrix).
+- No MomentumLib/KawaiiPhysics components were ported; live Momentum
+  constraints/solver cover all first-cut Gumby targets/contacts
+  (`docs/gumby-impl.md`).
+- Current full CTest run (`~/lab/LabAvatar/build`): **21/21 passed**
+  (`test_gumby_pose` included; MomentumLib + KawaiiPhysicsLib targets remain
+  green).

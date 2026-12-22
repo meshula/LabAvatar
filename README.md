@@ -18,6 +18,7 @@ LabAvatar is a C++20 avatar rig library that joins [KawaiiPhysicsLib](KawaiiPhys
 | `JointLimits` | MHR-derived anatomical per-axis rotation limits for the 22 VRM body humanoid controls, remapped into VRM T-pose local axes with explicit hinge/locked axes, spine range partitioning, and A-pose-to-T-pose shoulder compensation. |
 | `Diagnostics` | Invariant checks (anatomical authority, root follow, face/eye rigidity, accessory motion, rejected outputs), region metrics, and text probe formatting. |
 | `VrmSpring` | Stdlib-only VRM spring/secondary-animation metadata parsing, mapped per accessory group to Kawaii stiffness/damping/radius profiles. |
+| `GumbyPose` | Reusable constraint-based ("Gumby") posing over Momentum constraints: head aim, hand+elbow pole, foot+knee pole, hip/chest stance targets, contact modes (`free`, `toe-plant`, `balance-left`, `balance-right`, `balance-both`), weights/priorities, soft limits, warm-start `GumbyPoseState` with dirty tracking/reset, contact seeding, and deterministic diagnostics. See [`docs/gumby-impl.md`](docs/gumby-impl.md). |
 
 On the reference VRM (`Victoria_Rubin.vrm`), the probe reports 167 nodes mapped to 54 anatomical bones (22 body-parameterized controls, 66 parameters), 14 rigid extras, 6 structural nodes, 25 accessory roots, and 68 simulated accessory descendants across 25 chains (13 hair, 6 skirt, 4 sleeve, 2 bust), giving 74 Momentum joints.
 
@@ -30,7 +31,7 @@ cmake --build build -j
 ctest --test-dir build --output-on-failure
 ```
 
-The root build builds the sibling `MomentumLib` and `KawaiiPhysicsLib` dependencies and LabAvatar. With tests enabled it runs 21 CTest targets (5 MomentumLib + 8 KawaiiPhysics + 8 LabAvatar; the optional `test_rcsf_drift` target runs when `reference/LabRCSF` and Python 3 are available).
+The root build builds the sibling `MomentumLib` and `KawaiiPhysicsLib` dependencies and LabAvatar. With tests enabled it runs 21 CTest targets (5 MomentumLib + 8 KawaiiPhysics + 8 LabAvatar including `test_gumby_pose`; the optional `test_rcsf_drift` target runs when `reference/LabRCSF` and Python 3 are available).
 
 ## Consuming LabAvatar
 
@@ -63,6 +64,7 @@ Modes: `rest`, `pose`, `balance`, `motion` (`sway`). The demo supports determini
 - [`docs/abstraction.md`](docs/abstraction.md) — ownership rules, dependency map, licensing boundary.
 - [`docs/architecture.md`](docs/architecture.md) — module/API contracts, classification rules, root-driven physics, diagnostics, overlay UI.
 - [`docs/demo.md`](docs/demo.md) — demonstrated pipeline, modes, overlay legend, reference probe observations, captures.
+- [`docs/gumby-impl.md`](docs/gumby-impl.md) — GumbyPose API/module note, port decision (zero Momentum/Kawaii ports for the first cut), weights/contact-seeding/tuning decisions and tests. The LabGL showcase usage is documented in `LabGL/showcase/manipula_avatar/README.md` and `docs/gumby-verification.md` there.
 - [`docs/test-report.md`](docs/test-report.md) — test targets, coverage, and results.
 - [`docs/review-*.md`](docs/review-rollup.md) — phase gate reviews and follow-ups.
 - Historical provenance records (RCSF survey, current-state audit, layout plan, build/dependency audit, demo verification, and the original docs index) are retained in the `p-reconcile` todo9 review ropes (`r-rec-survey`, `r-rec-verify`, `r-rec-rollup`).
